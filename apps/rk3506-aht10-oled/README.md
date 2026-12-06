@@ -119,18 +119,27 @@ rk3506-aht10-oled/
 
 ### 0. 前提
 
-- 设备树已经按 `设备树改动.md` 改过并烧进去了
+- OLED 和 AHT10/AHT20 接在 `EXP_I2C0`（`/dev/i2c-0`）
 - 板子能 ping 通（出厂 IP 是 `192.168.1.10`）
 
-### 1. 推代码
+### 1. 配置免密并推代码
 
 在 Debian 上：
 
 ```bash
 cd rk3506-aht10-oled
 chmod +x deploy.sh S99aht10oled
+
+# 第一次：安装 SSH 公钥，只需输入一次板子密码
+./deploy.sh keys
+
+# 之后推送代码（单连接；配置免密后不会再问密码）
 ./deploy.sh push
 ```
+
+> 公钥保存在板子的 `/root/.ssh/authorized_keys`，重启不丢，
+> 但**重新烧写 rootfs 会丢**；烧完后重新执行一次 `./deploy.sh keys` 即可。
+> 想永久保留，可以把公钥放进 SDK 的 fs-overlay 一起烧进去。
 
 ### 2. 自检
 
@@ -234,7 +243,7 @@ ssh root@192.168.1.10 "/etc/init.d/S99aht10oled restart"
 | 两个都扫到，但一跑就 EIO | 100 kHz 都不稳，线太长 | 杜邦线剪短；SDA/SCL 分开走线别并行贴着；换好一点的线 |
 | OLED 亮但花屏 | 初始化序列没走完 | 断电重上电。持续花屏就试 `--contrast 0x8F` |
 | 显示的数字不动 | 传感器读失败被吞了 | `./deploy.sh log` 看日志；屏幕会显示 `I2C ERR` |
-| `ModuleNotFoundError` | 文件没拷全 | 重新 `./deploy.sh push`，确认 6 个 .py 都在同一目录 |
+| `ModuleNotFoundError` | 文件没拷全 | 重新 `./deploy.sh push`，确认 8 个 .py 都在同一目录 |
 | `PermissionError` | 不是 root | 板子上用 root 跑，或把用户加进 `i2c` 组 |
 
 ### 出问题先跑自检

@@ -3,7 +3,8 @@
 # deploy.sh —— 在 Debian 编译机上执行，把代码推到板子上
 #
 # 用法：
-#   ./deploy.sh push            把 .py 文件拷到板子
+#   ./deploy.sh keys            安装 SSH 公钥，之后免密（只需输一次密码）
+#   ./deploy.sh push            把 .py 文件拷到板子（单连接）
 #   ./deploy.sh test            全链路自检（推荐先跑这个）
 #   ./deploy.sh scan            在板子上扫 I2C 总线
 #   ./deploy.sh once            只跑一次，画一屏就退出（测接线用）
@@ -29,13 +30,24 @@ shift 2>/dev/null || true
 
 case "$ACTION" in
 
+	keys)
+		echo "==> 安装 SSH 公钥到 $BOARD（需要输入一次板子密码）"
+		SSH_KEY="${SSH_KEY:-$HOME/.ssh/id_ed25519.pub}"
+		if [ ! -f "$SSH_KEY" ]; then
+			echo "找不到公钥：$SSH_KEY"
+			echo "先生成：ssh-keygen -t ed25519 -f ~/.ssh/id_ed25519 -N ''"
+			exit 1
+		fi
+		ssh-copy-id -i "$SSH_KEY" "$BOARD"
+		echo "==> 完成。测试：ssh $BOARD true"
+		;;
+
 	push)
 		echo "==> 推送代码到 $BOARD:$DEST"
-		ssh "$BOARD" "mkdir -p $DEST"
-		for f in $FILES; do
-			scp -q "$HERE/$f" "$BOARD:$DEST/$f"
-		done
-		ssh "$BOARD" "chmod +x $DEST/*.py"
+		# 一次 SSH 连接完成 mkdir + 传输 + chmod，
+		# 不再为每个文件单独开 scp。
+		tar -C "$HERE" -cf - $FILES | \
+			ssh "$BOARD" "mkdir -p '$DEST' && tar -xf - -C '$DEST' && chmod +x '$DEST'/*.py"
 		echo "==> 完成，共 $(( $(echo $FILES | wc -w) )) 个文件"
 		;;
 
