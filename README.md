@@ -9,6 +9,7 @@
 rk3506/
 ├── GUIDE.md                 # 环境搭建 / 编译 / 烧写 / 故障排查
 ├── docker-env/              # Docker 编译环境
+├── apps/                    # 应用项目（rk3506-aht10-oled）
 ├── work/                    # 练习代码（hello、i2cprobe、开机闪灯等）
 ├── scripts/                 # 辅助脚本
 ├── patches/                 # SDK 改动存档 / 参考补丁
@@ -19,11 +20,12 @@ rk3506/
 
 ## Git 结构
 
-本工作区采用三层结构，**不把 15G SDK 放进一个仓库**：
+本工作区采用两层结构：**一个顶层仓库 + SDK 子项目自带的 git 仓库**，
+不把 15G SDK 放进一个仓库。应用代码也放在顶层仓库的 `apps/` 下。
 
 ### 1. 本仓库（项目级）
 
-跟踪：`GUIDE.md`、`docker-env/`、`work/`、`scripts/`、`patches/`。
+跟踪：`GUIDE.md`、`docker-env/`、`apps/`、`work/`、`scripts/`、`patches/`。
 忽略：`sdk/`、`build-logs/`、`backups/`、编译产物。
 
 ```bash
@@ -64,10 +66,19 @@ git -C $SDK/kernel-6.1 show HEAD
 
 u-boot、buildroot 同理，各自在自己的仓库里提交。
 
-### 3. 应用项目（独立仓库）
+### 3. 应用项目（本仓库 `apps/` 下）
 
-`/home/cien/Documents/Obsidian Vault/个人/知识文档/RK3506/rk3506-aht10-oled`
-已经初始化为独立 git 仓库，应用代码和笔记的改动在那里查看。
+`apps/rk3506-aht10-oled/` 是应用代码的权威副本，随本仓库一起跟踪。
+Obsidian 里的同名目录保留作笔记/副本，**不再单独建 git 仓库**；
+修改应用请以 `apps/` 下的代码为准。
+
+原来的应用 git 历史已备份到：
+
+```text
+backups/rk3506-aht10-oled-history.bundle
+```
+
+`backups/` 不纳入仓库。
 
 ## 记录 SDK 改动
 
