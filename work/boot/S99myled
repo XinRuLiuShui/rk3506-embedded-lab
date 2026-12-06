@@ -1,0 +1,49 @@
+#!/bin/sh
+#
+# S99myled - 开机闪灯示例
+# 板载 run 灯接在 GPIO0_D0。
+# DTS 里写的是 GPIO_ACTIVE_LOW，但本板实测极性相反：
+#   brightness=0 -> 亮
+#   brightness=1 -> 灭
+# 以硬件实测为准；若以后把 DTS 改成 GPIO_ACTIVE_HIGH 并重编，
+# sysfs 的语义会变成常见的 1=亮 / 0=灭，届时脚本要同步修改。
+#
+# 安装到目标板 /etc/init.d/ 后，BusyBox init 会在开机时执行 S99myled start。
+# 用后台子 shell 闪灯，避免阻塞启动。
+
+LED=/sys/class/leds/run
+
+blink()
+{
+    [ -d "$LED" ] || return 0
+
+    echo none > "$LED/trigger"
+    i=0
+    while [ "$i" -lt 10 ]; do
+        echo 0 > "$LED/brightness"      # 亮
+        usleep 200000
+        echo 1 > "$LED/brightness"      # 灭
+        usleep 200000
+        i=$((i + 1))
+    done
+    echo heartbeat > "$LED/trigger"     # 恢复默认心跳
+}
+
+case "$1" in
+    start)
+        blink &
+        ;;
+    stop)
+        echo heartbeat > "$LED/trigger"
+        ;;
+    restart|reload)
+        "$0" stop
+        "$0" start
+        ;;
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+        ;;
+esac
+
+exit 0

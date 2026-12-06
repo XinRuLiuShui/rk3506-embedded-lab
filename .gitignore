@@ -1,0 +1,18 @@
+# 厂商 SDK 本体（15G，含构建产物、prebuilts、嵌套 git 仓库）
+sdk/
+# SDK 压缩包与无关文件
+rk3506_linux6.1_sdk_v1.2.0_evb_all_*.tar.gz
+*.epub
+
+# 编译/日志/备份产物
+build-logs/
+backups/
+*.log
+*.img
+*.bin
+
+# 练习代码的编译产物
+work/hello/hello
+*.o
+*.pyc
+__pycache__/

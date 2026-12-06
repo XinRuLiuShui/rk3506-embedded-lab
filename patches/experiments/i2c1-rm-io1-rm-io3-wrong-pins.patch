@@ -1,0 +1,18 @@
+diff --git a/arch/arm/boot/dts/vanxoak-hd-rk3506-evb-v1.dtsi b/arch/arm/boot/dts/vanxoak-hd-rk3506-evb-v1.dtsi
+index 8207aaa5dc88..6ecb6a1c5f1d 100755
+--- a/arch/arm/boot/dts/vanxoak-hd-rk3506-evb-v1.dtsi
++++ b/arch/arm/boot/dts/vanxoak-hd-rk3506-evb-v1.dtsi
+@@ -354,4 +354,11 @@ &rm_io9_sai1_sclk
+                 &rm_io11_sai1_sdi
+                 &rm_io12_sai1_sdo0
+ 				>;
+-};
+\ No newline at end of file
++};
++/* I2C1: AHT10 (0x38) + SSD1306 (0x3C), pins GPIO0_A1/A3 */
++&i2c1 {
++	clock-frequency = <100000>;
++	pinctrl-names = "default";
++	pinctrl-0 = <&rm_io1_i2c1_scl &rm_io3_i2c1_sda>;
++	status = "okay";
++};
