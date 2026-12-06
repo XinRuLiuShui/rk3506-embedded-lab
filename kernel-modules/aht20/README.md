@@ -24,7 +24,22 @@ cd /home/cien/projects/embedded/rk3506/kernel-modules/aht20
 # Docker 权限报错时：sg docker -c './build.sh'
 ```
 
-## 先不改设备树的测试方式
+## 实际运行结果（2026-12-06）
+
+```text
+/sys/bus/i2c/devices/0-0038/name       aht20
+/sys/class/hwmon/hwmon1/name           aht20
+/sys/class/hwmon/hwmon1/temp1_input    27771
+/sys/class/hwmon/hwmon1/humidity1_input 99999
+```
+
+- `temp1_input=27771` 表示 27.771 °C
+- `humidity1_input=99999` 表示 99.999 %（模块湿度输出异常，不是驱动解析问题）
+- `rmmod aht20` 后 `hwmon1` 消失；设备树里的 `0-0038` 客户端仍保留
+
+> BusyBox 的 `dmesg` 不支持 `dmesg tail -10`，请用 `dmesg | tail -10`。
+
+## 先不改设备树的测试方式（备用）
 
 ```bash
 scp aht20.ko root@192.168.1.10:/tmp/
@@ -56,6 +71,9 @@ ssh root@192.168.1.10 '
 
 - `temp1_input=27800` 表示 27.800 °C
 - `humidity1_input=100000` 表示 100.000 %
+
+> 当前 SDK 已经加入 `i2c0` 下的 `aht20@38` 节点，正常测试应直接 `insmod`
+> 后由设备树自动 probe；只有没有设备树节点时才需要下面的 `new_device` 方式。
 
 ## 设备树方式
 

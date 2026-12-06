@@ -18,8 +18,13 @@
 > 2026-12-06：M3 完成（`mychar` major=241）。AHT20 驱动骨架已加入，
 > 发现内核未开 `CONFIG_HWMON`，已加入 defconfig 并在 i2c0 下添加
 > `compatible = "xinru,aht20"` 节点，正在重编 boot。程序
-- [ ] M4 设备树里出现 AHT20 节点，`/proc/device-tree` 可见
-- [ ] M5 AHT20 I2C 客户端驱动 + hwmon，`/sys/class/hwmon` 可读
+- [x] M4 设备树里出现 AHT20 节点，`/proc/device-tree` 可见
+- [x] M5 AHT20 I2C 客户端驱动 + hwmon，`/sys/class/hwmon` 可读
+
+> 2026-12-06：M4/M5 完成。`/sys/bus/i2c/devices/0-0038` 由设备树创建，
+> `hwmon1` 名称为 `aht20`，`temp1_input=27771`（27.771 °C），
+> `humidity1_input=99999`（模块湿度输出仍异常，待换模块验证）。
+> 内核需要 `CONFIG_HWMON=y`，已加入 NAND/SD defconfig。
 - [ ] M6 IIO 或中断驱动 + 调试工具
 - [ ] M7 Capstone + GitHub 作品集
 
