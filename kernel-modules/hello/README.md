@@ -11,6 +11,9 @@ cd /home/cien/projects/embedded/rk3506/kernel-modules/hello
 ./build.sh
 # 如果 docker 权限报错：
 # sg docker -c './build.sh'
+
+# 清理
+./build.sh clean
 ```
 
 产物：
@@ -18,6 +21,10 @@ cd /home/cien/projects/embedded/rk3506/kernel-modules/hello
 ```text
 hello.ko
 ```
+
+> **不要直接在宿主机 `make`**。Makefile 默认的 `KDIR=/home/rk/sdk/kernel-6.1`
+> 是容器内路径，宿主机上不存在；宿主机也缺少内核构建所需的工具。
+> 统一用 `./build.sh` 在容器里编译。
 
 ## 部署到板子
 

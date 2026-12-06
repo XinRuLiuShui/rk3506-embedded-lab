@@ -10,6 +10,8 @@ rk3506/
 ├── GUIDE.md                 # 环境搭建 / 编译 / 烧写 / 故障排查
 ├── docker-env/              # Docker 编译环境
 ├── apps/                    # 应用项目（rk3506-aht10-oled）
+├── kernel-modules/          # 内核模块练习（hello、字符设备、I2C 驱动）
+├── docs/                    # 学习计划与笔记（ROADMAP.md）
 ├── work/                    # 练习代码（hello、i2cprobe、开机闪灯等）
 ├── scripts/                 # 辅助脚本
 ├── patches/                 # SDK 改动存档 / 参考补丁
@@ -25,7 +27,7 @@ rk3506/
 
 ### 1. 本仓库（项目级）
 
-跟踪：`GUIDE.md`、`docker-env/`、`apps/`、`work/`、`scripts/`、`patches/`。
+跟踪：`GUIDE.md`、`docker-env/`、`apps/`、`kernel-modules/`、`docs/`、`work/`、`scripts/`、`patches/`。
 忽略：`sdk/`、`build-logs/`、`backups/`、编译产物。
 
 ```bash

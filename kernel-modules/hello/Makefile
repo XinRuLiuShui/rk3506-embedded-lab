@@ -1,6 +1,7 @@
 # 外部内核模块 Makefile
 #
-# 在容器里由 build.sh 调用；也可以手动指定 KDIR / CROSS_COMPILE。
+# 默认 KDIR / CROSS_COMPILE 是容器内的路径（/home/rk/sdk）。
+# 宿主机请用 ./build.sh，不要直接 make；否则会找不到 /home/rk/sdk。
 # 模块必须用板子同版本的内核源码编译（这里是 6.1.118）。
 
 obj-m += hello.o
