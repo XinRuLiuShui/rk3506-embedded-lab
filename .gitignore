@@ -16,3 +16,12 @@ work/hello/hello
 *.o
 *.pyc
 __pycache__/
+
+# 内核模块编译产物
+kernel-modules/**/*.ko
+kernel-modules/**/*.mod
+kernel-modules/**/*.mod.c
+kernel-modules/**/Module.symvers
+kernel-modules/**/modules.order
+kernel-modules/**/.tmp_versions/
+kernel-modules/**/.*.cmd
