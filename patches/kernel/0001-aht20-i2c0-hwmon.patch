@@ -1,0 +1,43 @@
+diff --git a/arch/arm/boot/dts/vanxoak-hd-rk3506-evb-v1.dtsi b/arch/arm/boot/dts/vanxoak-hd-rk3506-evb-v1.dtsi
+index 8207aaa5dc88..d0b7182b27f6 100755
+--- a/arch/arm/boot/dts/vanxoak-hd-rk3506-evb-v1.dtsi
++++ b/arch/arm/boot/dts/vanxoak-hd-rk3506-evb-v1.dtsi
+@@ -354,4 +354,10 @@ &rm_io9_sai1_sclk
+                 &rm_io11_sai1_sdi
+                 &rm_io12_sai1_sdo0
+ 				>;
+-};
+\ No newline at end of file
++};
++&i2c0 {
++	aht20@38 {
++		compatible = "xinru,aht20";
++		reg = <0x38>;
++	};
++};
+diff --git a/arch/arm/configs/vanxoak_hd_rk3506g_evb_nand_defconfig b/arch/arm/configs/vanxoak_hd_rk3506g_evb_nand_defconfig
+index 2f2a9409e727..7a9bdfeee545 100755
+--- a/arch/arm/configs/vanxoak_hd_rk3506g_evb_nand_defconfig
++++ b/arch/arm/configs/vanxoak_hd_rk3506g_evb_nand_defconfig
+@@ -223,7 +223,7 @@ CONFIG_GPIO_SYSFS=y
+ CONFIG_POWER_RESET=y
+ CONFIG_SYSCON_REBOOT_MODE=y
+ CONFIG_POWER_SUPPLY=y
+-# CONFIG_HWMON is not set
++CONFIG_HWMON=y
+ CONFIG_THERMAL=y
+ CONFIG_THERMAL_WRITABLE_TRIPS=y
+ CONFIG_THERMAL_GOV_USER_SPACE=y
+diff --git a/arch/arm/configs/vanxoak_hd_rk3506g_evb_sd_defconfig b/arch/arm/configs/vanxoak_hd_rk3506g_evb_sd_defconfig
+index c4fed643e5e3..82bc36cb24d8 100755
+--- a/arch/arm/configs/vanxoak_hd_rk3506g_evb_sd_defconfig
++++ b/arch/arm/configs/vanxoak_hd_rk3506g_evb_sd_defconfig
+@@ -223,7 +223,7 @@ CONFIG_GPIO_SYSFS=y
+ CONFIG_POWER_RESET=y
+ CONFIG_SYSCON_REBOOT_MODE=y
+ CONFIG_POWER_SUPPLY=y
+-# CONFIG_HWMON is not set
++CONFIG_HWMON=y
+ CONFIG_THERMAL=y
+ CONFIG_THERMAL_WRITABLE_TRIPS=y
+ CONFIG_THERMAL_GOV_USER_SPACE=y

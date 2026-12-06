@@ -13,7 +13,11 @@
 
 - [x] M1 `hello.ko` 能加载/卸载，dmesg 有输出
 - [x] M2 用 C 直接操作 `/dev/i2c-0`，读出 AHT20 数据
-- [ ] M3 字符设备驱动 + 用户态测试程序
+- [x] M3 字符设备驱动 + 用户态测试
+
+> 2026-12-06：M3 完成（`mychar` major=241）。AHT20 驱动骨架已加入，
+> 发现内核未开 `CONFIG_HWMON`，已加入 defconfig 并在 i2c0 下添加
+> `compatible = "xinru,aht20"` 节点，正在重编 boot。程序
 - [ ] M4 设备树里出现 AHT20 节点，`/proc/device-tree` 可见
 - [ ] M5 AHT20 I2C 客户端驱动 + hwmon，`/sys/class/hwmon` 可读
 - [ ] M6 IIO 或中断驱动 + 调试工具
