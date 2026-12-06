@@ -46,8 +46,8 @@ ssh root@192.168.1.10 '
 预期：
 
 ```text
-wrote 21 bytes
-read back (21): hello from userspace
+wrote 20 bytes
+read back (20): hello from userspace
 buffer size: 256
 open count: 1
 cleared
