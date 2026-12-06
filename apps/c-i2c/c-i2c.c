@@ -69,6 +69,15 @@ static int i2c_read(int fd, uint8_t *buf, size_t len)
 	return 0;
 }
 
+static void aht20_soft_reset(int fd)
+{
+	uint8_t cmd = 0xBA;
+
+	/* 软复位：有些模块上电后湿度会卡在 100%，复位一次往往能恢复 */
+	if (write(fd, &cmd, 1) == 1)
+		msleep(20);
+}
+
 static int aht20_init(int fd)
 {
 	static const uint8_t cmds[][3] = {
@@ -77,11 +86,19 @@ static int aht20_init(int fd)
 	};
 	size_t i;
 
+	aht20_soft_reset(fd);
+
 	for (i = 0; i < sizeof(cmds) / sizeof(cmds[0]); i++) {
 		uint8_t status = 0;
+		ssize_t n;
 
-		if (i2c_write(fd, cmds[i], sizeof(cmds[i])) < 0) {
-			fprintf(stderr, "init 0x%02X rejected\n", cmds[i][0]);
+		/* 这里的失败是预期的：AHT20 不接受 AHT10 的 0xE1。
+		 * 不要用 perror，否则会打印吓人的 "No such device or address"。
+		 */
+		n = write(fd, cmds[i], sizeof(cmds[i]));
+		if (n != (ssize_t)sizeof(cmds[i])) {
+			fprintf(stderr, "init 0x%02X not accepted, trying next\n",
+				cmds[i][0]);
 			continue;
 		}
 
@@ -102,7 +119,7 @@ static int aht20_init(int fd)
 	return -1;
 }
 
-static int aht20_read(int fd, double *temp, double *humi)
+static int aht20_read(int fd, double *temp, double *humi, int raw)
 {
 	static const uint8_t trigger[3] = { 0xAC, 0x33, 0x00 };
 	uint8_t d[6];
@@ -115,6 +132,10 @@ static int aht20_read(int fd, double *temp, double *humi)
 
 	if (i2c_read(fd, d, sizeof(d)) < 0)
 		return -1;
+
+	if (raw)
+		printf("raw: %02X %02X %02X %02X %02X %02X\n",
+		       d[0], d[1], d[2], d[3], d[4], d[5]);
 
 	if (d[0] & 0x80) {
 		fprintf(stderr, "sensor busy (status 0x%02X)\n", d[0]);
@@ -130,9 +151,10 @@ static int aht20_read(int fd, double *temp, double *humi)
 	return 0;
 }
 
-int main(void)
+int main(int argc, char **argv)
 {
 	int fd, i;
+	int raw = argc > 1 && strcmp(argv[1], "--raw") == 0;
 
 	fd = open(I2C_DEV, O_RDWR);
 	if (fd < 0) {
@@ -155,7 +177,7 @@ int main(void)
 	for (i = 0; i < 5; i++) {
 		double temp, humi;
 
-		if (aht20_read(fd, &temp, &humi) < 0) {
+		if (aht20_read(fd, &temp, &humi, raw) < 0) {
 			close(fd);
 			return 1;
 		}

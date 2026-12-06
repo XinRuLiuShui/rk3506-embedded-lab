@@ -12,7 +12,7 @@
 ## 里程碑
 
 - [x] M1 `hello.ko` 能加载/卸载，dmesg 有输出
-- [ ] M2 用 C 直接操作 `/dev/i2c-0`，读出 AHT20 数据
+- [x] M2 用 C 直接操作 `/dev/i2c-0`，读出 AHT20 数据
 - [ ] M3 字符设备驱动 + 用户态测试程序
 - [ ] M4 设备树里出现 AHT20 节点，`/proc/device-tree` 可见
 - [ ] M5 AHT20 I2C 客户端驱动 + hwmon，`/sys/class/hwmon` 可读
@@ -62,15 +62,18 @@
 
 ### 2. 模块参数 + /proc
 
-- [ ] 增加 `module_param(count, int, 0644)`
-- [ ] `insmod hello.ko count=5` 打印 5 次
-- [ ] 增加 `/proc/hello`，`cat /proc/hello` 能读取模块状态
+- [x] 增加 `module_param(count, int, 0644)`
+- [x] `insmod hello.ko count=5` 打印 5 次
+- [x] 增加 `/proc/hello`，`cat /proc/hello` 能读取模块状态
 
 ### 3. C 版 I2C
 
-- [ ] 在 `apps/c-i2c/` 用 `open("/dev/i2c-0")` + `ioctl(I2C_SLAVE)` + `read/write` 读取 AHT20
-- [ ] 用 SDK 交叉工具链编译，`scp` 到板子运行
-- [ ] 对比 Python 版 `i2cbus.py`，能解释每个系统调用
+- [x] 在 `apps/c-i2c/` 用 `open("/dev/i2c-0")` + `ioctl(I2C_SLAVE)` + `read/write` 读取 AHT20
+- [x] 用 SDK 交叉工具链编译，`scp` 到板子运行
+- [x] 对比 Python 版 `i2cbus.py`，能解释每个系统调用
+
+> 2026-12-06：M1/M2 完成。AHT20 湿度显示 100.00%，用 `--raw` 和 Python 版对比排查中；
+> 这不阻塞后续内核驱动学习，先记录为待查项。
 
 ---
 

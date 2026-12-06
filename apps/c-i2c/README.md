@@ -33,13 +33,44 @@ ssh root@192.168.1.10 /tmp/c-i2c
 预期：
 
 ```text
+init 0xE1 not accepted, trying next
 AHT20 init OK (cmd 0xBE, status 0x18)
 1: 23.51 C, 45.18 %
 2: 23.52 C, 45.20 %
 ...
 ```
 
-AHT20 初始化命令是 `0xBE`；程序会先试 AHT10 的 `0xE1`，被拒绝后再试 `0xBE`。
+第一行 `init 0xE1 not accepted` 是**正常**的：AHT20 不接受 AHT10 的初始化命令，
+程序会自动改用 `0xBE`。
+
+## 调试原始数据
+
+```bash
+/tmp/c-i2c --raw
+```
+
+输出会多一行 6 个原始字节：
+
+```text
+raw: 18 FF FF FF 6B 80
+```
+
+## 湿度一直 100.00%？
+
+先和 Python 版对比：
+
+```bash
+ssh root@192.168.1.10 'cd /root/aht10-oled && python3 aht10.py 0'
+```
+
+- **Python 也是 100%**：模块/环境问题
+  - 程序已经自动发过一次软复位 `0xBA`；仍不行就检查 VCC 3.3V、GND、SDA/SCL
+  - 换一个 AHT20/AHT10 模块
+  - 传感器长时间处于高湿环境或已损坏
+- **Python 正常**：C 版读取/解析问题
+  - 运行 `/tmp/c-i2c --raw` 看原始字节
+  - 对照 AHT20 手册检查字节 3 的高 4 位（湿度低 4 位）和低 4 位（温度高 4 位）
+- `raw` 里如果湿度相关字节是 `FF FF`，基本可以确定是模块输出异常，而不是解析公式
 
 ## 为什么这一步重要
 
