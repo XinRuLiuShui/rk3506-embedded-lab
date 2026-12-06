@@ -96,14 +96,18 @@ AHT10 和 SSD1306 模块**一般都自带上拉**（4.7k 或 10k）。两个模�
 ```
 rk3506-aht10-oled/
 ├── README.md              你正在看的这份
-├── 设备树改动.md            如何打开 i2c1（含引脚怎么选、怎么烧）
+├── 设备树改动.md            i2c1 旧方案与引脚说明（现用 i2c0）
 │
 ├── i2cbus.py              纯标准库的 I2C 底层（ioctl + /dev/i2c-N）
 ├── font5x7.py             5x7 点阵字库（用 0/1 画出来的，能直接看懂）
 ├── ssd1306.py             OLED 驱动
-├── aht10.py               温湿度传感器驱动（可单独运行自检）
+├── aht10.py               温湿度传感器驱动（AHT10 / AHT20）
+├── bh1750.py              光照传感器驱动
+├── sgp30.py               TVOC / eCO2 空气质量驱动
 │
-├── main.py                主程序
+├── main.py                AHT20 + OLED 主程序
+├── multi_sensor.py        AHT20/BH1750/SGP30 四页循环显示
+├── oled_demo.py           只操作 OLED 的演示
 ├── i2cscan.py             i2cdetect 的替代品（板子上没装 i2c-tools）
 ├── selftest.py            板子上的全链路自检，出问题先跑它
 │
@@ -111,7 +115,7 @@ rk3506-aht10-oled/
 └── deploy.sh              从 Debian 推代码到板子
 ```
 
-平时要拷到板子上的只有 **8 个 .py 文件**（含 `oled_demo.py`）。
+平时要拷到板子上的只有 **11 个 .py 文件**。
 
 ---
 
@@ -232,6 +236,42 @@ ssh root@192.168.1.10 "/etc/init.d/S99aht10oled restart"
 
 ---
 
+## 多传感器循环显示（附加）
+
+i2c0 上现在挂了四个设备：
+
+| 设备 | 地址 | 说明 |
+| --- | --- | --- |
+| AHT20 | `0x38` | 温度 / 湿度 |
+| BH1750 | `0x23` 或 `0x5C` | 光照，自动探测 |
+| SGP30 | `0x58` | eCO2 / TVOC |
+| SSD1306 | `0x3C` | 128×64 OLED |
+
+运行：
+
+```bash
+python3 multi_sensor.py                # 四页循环
+python3 multi_sensor.py --once         # 跑一轮就退出
+python3 multi_sensor.py --interval 3   # 每页停留 3 秒
+```
+
+四页依次是：
+
+1. AHT20 温度 / 湿度
+2. BH1750 光照
+3. SGP30 eCO2 / TVOC
+4. 汇总
+
+注意：
+
+- SGP30 初始化后的前 15 次测量通常是 `400 ppm / 0 ppb`
+- TVOC 的长期精度需要 24 小时 burn-in
+- SGP30 建议每秒测量一次以维持动态基线；这个演示每轮读一次，适合看趋势
+- BH1750 地址自动探测 `0x23` / `0x5C`
+- 某个传感器初始化失败时，对应页面显示 `ERROR`，其余页面继续工作
+
+---
+
 ## 六、排错
 
 | 现象 | 大概是什么 | 怎么办 |
@@ -243,7 +283,7 @@ ssh root@192.168.1.10 "/etc/init.d/S99aht10oled restart"
 | 两个都扫到，但一跑就 EIO | 100 kHz 都不稳，线太长 | 杜邦线剪短；SDA/SCL 分开走线别并行贴着；换好一点的线 |
 | OLED 亮但花屏 | 初始化序列没走完 | 断电重上电。持续花屏就试 `--contrast 0x8F` |
 | 显示的数字不动 | 传感器读失败被吞了 | `./deploy.sh log` 看日志；屏幕会显示 `I2C ERR` |
-| `ModuleNotFoundError` | 文件没拷全 | 重新 `./deploy.sh push`，确认 8 个 .py 都在同一目录 |
+| `ModuleNotFoundError` | 文件没拷全 | 重新 `./deploy.sh push`，确认 11 个 .py 都在同一目录 |
 | `PermissionError` | 不是 root | 板子上用 root 跑，或把用户加进 `i2c` 组 |
 
 ### 出问题先跑自检

@@ -23,7 +23,7 @@ BOARD="${BOARD:-root@192.168.1.10}"
 DEST="${DEST:-/root/aht10-oled}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 
-FILES="i2cbus.py font5x7.py ssd1306.py aht10.py main.py i2cscan.py selftest.py oled_demo.py"
+FILES="i2cbus.py font5x7.py ssd1306.py aht10.py bh1750.py sgp30.py main.py i2cscan.py selftest.py oled_demo.py multi_sensor.py"
 
 ACTION="${1:-push}"
 shift 2>/dev/null || true
