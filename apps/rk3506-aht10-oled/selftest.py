@@ -162,7 +162,8 @@ else:
 
         sensor = AHT10(bus, AHT10_ADDR)
         sensor.begin()
-        print(OK + "AHT10 初始化完成（已校准）")
+        print(OK + "AHT10/AHT20 初始化完成（命令 0x%02X，已校准）"
+              % sensor.init_cmd)
 
         print(INFO + "连读 3 次，每次间隔 2 秒：")
         readings = []

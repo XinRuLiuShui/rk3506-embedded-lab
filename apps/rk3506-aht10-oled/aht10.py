@@ -5,7 +5,7 @@ aht10.py —— AHT10 / AHT20 温湿度传感器驱动
 I2C 地址固定 0x38（AHT10 和 AHT20 都是），出厂不可改。
 
 通信流程很简单，三步：
-    1. 初始化（0xE1）—— 上电后必须做一次
+    1. 初始化（AHT10 用 0xE1，AHT20 用 0xBE）—— 上电后必须做一次
     2. 触发测量（0xAC 0x33 0x00）
     3. 等 80 毫秒左右，读回 6 个字节
 
@@ -31,8 +31,9 @@ from i2cbus import I2CError
 
 AHT10_ADDR = 0x38
 
-_CMD_INIT = 0xE1        # 初始化 / 校准
-_CMD_TRIGGER = 0xAC     # 触发测量
+_CMD_INIT = 0xE1        # AHT10 初始化 / 校准
+_CMD_INIT_AHT20 = 0xBE  # AHT20 初始化 / 校准
+_CMD_TRIGGER = 0xAC     # 触发测量（AHT10/AHT20 相同）
 _CMD_SOFT_RESET = 0xBA  # 软复位
 
 
@@ -51,6 +52,7 @@ class AHT10(object):
     def __init__(self, bus, addr=AHT10_ADDR):
         self.bus = bus
         self.addr = addr
+        self.init_cmd = None
         self.bus.set_addr(self.addr)
 
     # ---------- 初始化 ----------
@@ -64,36 +66,39 @@ class AHT10(object):
     def begin(self):
         """上电初始化。构造完对象后必须调用一次。
 
-        AHT10 和 AHT20 的初始化命令不一样（0xE1 和 0xBE），
-        但两者都认 0xE1。所以先发 0xE1，再检查"已校准"标志位；
-        如果没校准成功，补一条 AHT20 的命令。
-        这样同一份代码两种模块都能用——市面上很多标着 AHT10 的模块，
-        里面其实是 AHT20。
+        AHT10 用 0xE1 初始化，AHT20 用 0xBE。市面上很多标着 AHT10
+        的模块其实是 AHT20，而且有些 AHT20 会直接 NACK 0xE1。
+        所以依次尝试两条命令，谁的“已校准”位起来就用谁。
         """
         # 手册要求上电后至少等 20ms，这里给足 100ms 更保险
         time.sleep(0.1)
 
-        self.bus.set_addr(self.addr)
-        try:
-            self.bus.write([_CMD_INIT, 0x08, 0x00])
-        except I2CError as exc:
-            raise AHT10Error(
-                "初始化命令发不出去。检查一下接线：\n"
-                "  VCC 接 3.3V、GND 接 GND、SDA/SCL 有没有接反、\n"
-                "  上拉电阻在不在（模块一般自带上拉）。\n"
-                "原始错误：%s" % exc)
-        time.sleep(0.05)
+        errors = []
+        for cmd, name in ((_CMD_INIT, "AHT10"), (_CMD_INIT_AHT20, "AHT20")):
+            try:
+                self.bus.set_addr(self.addr)
+                self.bus.write([cmd, 0x08, 0x00])
+            except I2CError as exc:
+                errors.append("%s(0x%02X) 命令被拒绝：%s" % (name, cmd, exc))
+                continue
 
-        status = self._read_status()
-        if not (status & 0x08):
-            # 没校准成功，按 AHT20 的方式再试一次
-            self.bus.write([0xBE, 0x08, 0x00])
             time.sleep(0.05)
-            status = self._read_status()
-            if not (status & 0x08):
-                raise AHT10Error(
-                    "初始化后仍然没有校准（状态字节 = 0x%02X）。\n"
-                    "传感器可能没焊好，或者供电不稳。" % status)
+            try:
+                status = self._read_status()
+            except I2CError as exc:
+                errors.append("%s(0x%02X) 读取状态失败：%s" % (name, cmd, exc))
+                continue
+
+            if status & 0x08:
+                self.init_cmd = cmd
+                return
+
+            errors.append("%s(0x%02X) 后未校准，状态=0x%02X" % (name, cmd, status))
+
+        raise AHT10Error(
+            "AHT10/AHT20 初始化失败：\n  " + "\n  ".join(errors) + "\n"
+            "检查：VCC 3.3V、GND、SDA/SCL 是否接反、"
+            "模块是否自带上拉、杜邦线是否过长。")
 
     # ---------- 读数据 ----------
 
