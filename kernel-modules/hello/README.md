@@ -47,6 +47,37 @@ hello: loaded
 hello: unloaded
 ```
 
+## 实际运行结果
+
+```text
+[ 298.079151] hello: loaded
+[ 331.743622] hello: unloaded
+```
+
+## 参数与 /proc
+
+加载时打印 5 次：
+
+```bash
+insmod hello.ko count=5
+dmesg | tail -8
+```
+
+读取模块状态：
+
+```bash
+cat /proc/hello
+# hello: count=5
+# driver: rk3506 hello_module
+```
+
+卸载：
+
+```bash
+rmmod hello
+# 之后 cat /proc/hello 会失败，因为节点已被移除
+```
+
 ## 原理
 
 - `module_init` / `module_exit` 注册加载和卸载函数

@@ -11,7 +11,7 @@
 
 ## 里程碑
 
-- [ ] M1 `hello.ko` 能加载/卸载，dmesg 有输出
+- [x] M1 `hello.ko` 能加载/卸载，dmesg 有输出
 - [ ] M2 用 C 直接操作 `/dev/i2c-0`，读出 AHT20 数据
 - [ ] M3 字符设备驱动 + 用户态测试程序
 - [ ] M4 设备树里出现 AHT20 节点，`/proc/device-tree` 可见
@@ -55,10 +55,10 @@
 
 ### 1. hello_module
 
-- [ ] `./build.sh` 生成 `hello.ko`
-- [ ] `insmod` 后 `dmesg` 看到 `hello: loaded`
-- [ ] `rmmod` 后看到 `hello: unloaded`
-- [ ] README 里记录实际 dmesg 输出
+- [x] `./build.sh` 生成 `hello.ko`
+- [x] `insmod` 后 `dmesg` 看到 `hello: loaded`
+- [x] `rmmod` 后看到 `hello: unloaded`
+- [x] README 里记录实际 dmesg 输出
 
 ### 2. 模块参数 + /proc
 

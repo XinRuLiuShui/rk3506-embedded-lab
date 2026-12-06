@@ -13,6 +13,7 @@ backups/
 
 # 练习代码的编译产物
 work/hello/hello
+apps/c-i2c/c-i2c
 *.o
 *.pyc
 __pycache__/
